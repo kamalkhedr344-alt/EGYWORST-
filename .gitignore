@@ -2,7 +2,7 @@
 node_modules/
 
 videos/
-images/
+# images/
 posters/
 
 *.mp4
@@ -12,10 +12,10 @@ posters/
 *.webm
 *.m4v
 
-*.jpg
-*.jpeg
-*.png
-*.webp
-*.gif
-*.bmp
-*.avif
+# *.jpg
+# *.jpeg
+# *.png
+# *.webp
+# *.gif
+# *.bmp
+# *.avif
