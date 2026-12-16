@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Watch | EGYWORST</title>
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <nav aria-label="Main navigation">
+      <a class="brand" href="index.html" aria-label="EgWorst home"><img class="brand-title" src="images/title.png" alt="EgWorst"></a>
+      <a id="back-link" href="movies.html">Back to Movies</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1 id="movie-title">Watch a Movie</h1>
+    <p id="message" role="status"></p>
+
+    <video id="movie-player" controls playsinline preload="metadata" style="width: 100%;" hidden></video>
+
+    <section id="episodes" class="episodes" hidden>
+      <div class="episodes-head">
+        <h2>Episodes</h2>
+        <div id="season-tabs" class="season-tabs" role="group" aria-label="Season"></div>
+      </div>
+      <div id="episode-grid" class="episode-grid" role="group" aria-label="Episodes"></div>
+      <div class="episode-nav">
+        <button type="button" id="prev-btn" class="secondary">&larr; Previous</button>
+        <button type="button" id="next-btn">Next &rarr;</button>
+      </div>
+    </section>
+
+    <div class="details">
+      <img id="movie-poster" class="details-poster" alt="" hidden>
+      <div class="details-text">
+        <h2 id="details-title"></h2>
+        <p id="movie-description" class="desc"></p>
+        <div class="meta">
+          <p id="meta-serie" hidden></p>
+          <p id="meta-genre" hidden></p>
+          <p id="meta-year" hidden></p>
+          <p id="meta-episode" hidden></p>
+        </div>
+        <section id="movie-cast" hidden>
+          <h3>Cast</h3>
+          <p id="cast-list" class="muted"></p>
+        </section>
+        <div id="movie-tags" class="tags"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const movie = JSON.parse(sessionStorage.getItem("egyworstSelectedMovie") || "null");
+    const player = document.getElementById("movie-player");
+    const message = document.getElementById("message");
+
+    const page = new URLSearchParams(window.location.search);
+    if (page.get("from") === "admin.html") {
+      const backLink = document.getElementById("back-link");
+      backLink.href = "admin.html";
+      backLink.textContent = "Back to Admin Dashboard";
+    }
+
+    function setMeta(id, label, value) {
+      const el = document.getElementById(id);
+      if (!value) { el.hidden = true; return; }
+      el.replaceChildren();
+      const strong = document.createElement("strong");
+      strong.textContent = label + ": ";
+      el.append(strong, document.createTextNode(value));
+      el.hidden = false;
+    }
+
+    if (movie) {
+      document.title = movie.title + " | EgWorst";
+      document.getElementById("movie-title").textContent = movie.title;
+      document.getElementById("movie-description").textContent = movie.description;
+
+      if (movie.posterPath) {
+        const posterImg = document.getElementById("movie-poster");
+        posterImg.onload = function () { posterImg.hidden = false; };
+        posterImg.onerror = function () { posterImg.remove(); };
+        posterImg.src = movie.posterPath;
+        player.poster = movie.posterPath;
+      }
+
+      const castNames = (movie.cast || "").split(/[,\n]/)
+        .map(function (n) { return n.trim(); }).filter(Boolean);
+      if (castNames.length) {
+        document.getElementById("cast-list").textContent = castNames.join(", ");
+        document.getElementById("movie-cast").hidden = false;
+      }
+
+      const tagBox = document.getElementById("movie-tags");
+      (movie.tags || []).forEach(function (tag) {
+        const chip = document.createElement("span");
+        chip.className = "tag";
+        chip.textContent = tag;
+        tagBox.append(chip);
+      });
+
+      // ----- Episodes (flat list across all seasons) -----
+      const isShow = movie.type === "show" && movie.seasons && movie.seasons.length;
+      const episodes = [];
+      if (isShow) {
+        movie.seasons.forEach(function (s) {
+          s.episodes.forEach(function (e) {
+            episodes.push({ season: s.season, number: e.number, videoPath: e.videoPath });
+          });
+        });
+      } else {
+        episodes.push({ videoPath: movie.videoPath });
+      }
+
+      const panel = document.getElementById("episodes");
+      const tabs = document.getElementById("season-tabs");
+      const grid = document.getElementById("episode-grid");
+      const prevBtn = document.getElementById("prev-btn");
+      const nextBtn = document.getElementById("next-btn");
+      let current = 0;
+      let shownSeason = null;
+
+      const seasonNumbers = [];
+      episodes.forEach(function (ep) {
+        if (ep.season !== undefined && !seasonNumbers.includes(ep.season)) seasonNumbers.push(ep.season);
+      });
+
+      function buildGrid(season) {
+        shownSeason = season;
+        grid.replaceChildren();
+        episodes.forEach(function (ep, i) {
+          if (ep.season !== season) return;
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "ep-btn";
+          b.textContent = ep.number;
+          b.dataset.index = String(i);
+          b.setAttribute("aria-label", "Season " + ep.season + " episode " + ep.number);
+          b.onclick = function () { playEpisode(i, true); };
+          grid.append(b);
+        });
+        Array.from(tabs.children).forEach(function (t) {
+          const on = Number(t.dataset.season) === season;
+          t.classList.toggle("active", on);
+          t.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+      }
+
+      function updateDetails(ep) {
+        const title = document.getElementById("details-title");
+        if (isShow) {
+          title.textContent = movie.title + " Season " + ep.season + " Episode " + ep.number;
+          setMeta("meta-serie", "Serie", movie.title);
+          setMeta("meta-episode", "Episode", "Season " + ep.season + ", Episode " + ep.number);
+        } else {
+          title.textContent = movie.title;
+        }
+        setMeta("meta-genre", "Genre", movie.genre);
+        setMeta("meta-year", "Year", movie.year);
+      }
+
+      function playEpisode(index, autoplay) {
+        current = index;
+        const ep = episodes[current];
+        message.textContent = "";
+        player.src = ep.videoPath;
+        player.load();
+        if (autoplay) player.play().catch(function () {});
+
+        updateDetails(ep);
+
+        if (isShow) {
+          if (shownSeason !== ep.season) buildGrid(ep.season);
+          Array.from(grid.children).forEach(function (b) {
+            const on = Number(b.dataset.index) === current;
+            b.classList.toggle("active", on);
+            if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+          });
+          prevBtn.disabled = current === 0;
+          nextBtn.disabled = current === episodes.length - 1;
+        }
+      }
+
+      player.onerror = function () {
+        message.textContent = "The video could not load. Check its MP4 path.";
+      };
+
+      if (isShow) {
+        // Season tabs (only when there is more than one season)
+        if (seasonNumbers.length > 1) {
+          seasonNumbers.forEach(function (n) {
+            const t = document.createElement("button");
+            t.type = "button";
+            t.className = "secondary season-tab";
+            t.textContent = "Season " + n;
+            t.dataset.season = String(n);
+            t.onclick = function () {
+              buildGrid(n);
+              Array.from(grid.children).forEach(function (b) {
+                b.classList.toggle("active", Number(b.dataset.index) === current);
+              });
+            };
+            tabs.append(t);
+          });
+        }
+
+        prevBtn.onclick = function () { if (current > 0) playEpisode(current - 1, true); };
+        nextBtn.onclick = function () { if (current < episodes.length - 1) playEpisode(current + 1, true); };
+        player.onended = function () { if (current < episodes.length - 1) playEpisode(current + 1, true); };
+
+        panel.hidden = false;
+      }
+
+      player.hidden = false;
+      playEpisode(0, false);
+    } else {
+      message.textContent = "Choose a movie from Browse Movies first.";
+    }
+  </script>
+</body>
+</html>

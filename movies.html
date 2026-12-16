@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Movies | EGYWORST</title>
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <nav aria-label="Main navigation">
+      <a class="brand" href="index.html" aria-label="EgWorst home"><img class="brand-title" src="images/title.png" alt="EgWorst"></a>
+      <a href="movies.html">Movies</a>
+      <a href="admin-login.html">Admin Login</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Browse Movies</h1>
+    <label for="search">Search by title or genre</label>
+    <input id="search" type="search" class="search" placeholder="Search movies">
+    <div id="tag-filter" class="actions" role="group" aria-label="Filter by tag" hidden></div>
+    <p id="catalog-message" role="status"></p>
+    <div id="movie-list" class="grid"></div>
+  </main>
+  <script src="movies.js"></script>
+</body>
+</html>

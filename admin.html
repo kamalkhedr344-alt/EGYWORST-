@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Dashboard | EGYWORST</title>
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    select {
+      margin-left: 8px;
+      padding: 6px 10px;
+      border: 1px solid #778398;
+      border-radius: 6px;
+      background: #10131a;
+      color: inherit;
+      font: inherit;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .tmdb-search { margin: 0 0 20px; }
+    .tmdb-search h3 { font-size: 1.1rem; }
+    #tmdb-results { display: grid; gap: 8px; margin: 10px 0; }
+    #tmdb-results button { display: flex; align-items: center; gap: 12px; text-align: left; }
+    #tmdb-results img { width: 40px; height: 60px; object-fit: cover; border-radius: 4px; }
+    #tmdb-status { margin: 8px 0; }
+    .hint {
+      margin: -8px 0 14px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav aria-label="Main navigation">
+      <a class="brand" href="index.html" aria-label="EgWorst home"><img class="brand-title" src="images/title.png" alt="EgWorst"></a>
+      <a href="movies.html">Movies</a>
+      <a href="admin-login.html">Admin Login</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Admin Dashboard</h1>
+    <section class="panel">
+      <h2>Website Information</h2>
+      <p>Total movies in EGYWORST: <strong id="movie-count">0</strong></p>
+      <p>Total shows in EGYWORST: <strong id="show-count">0</strong></p>
+    </section>
+    <section class="panel">
+      <h2>
+        <span id="form-title">Add</span>
+        <select id="type" aria-label="Type">
+          <option value="movie">Movie</option>
+          <option value="show">Show</option>
+        </select>
+      </h2>
+      <section class="tmdb-search" aria-labelledby="tmdb-heading">
+        <h3 id="tmdb-heading">Import from TMDB</h3>
+        <form id="tmdb-form">
+          <label for="tmdb-query">Search movie or show by title (choose type above)</label>
+          <input id="tmdb-query" maxlength="200" placeholder="e.g. Interstellar" required>
+          <button type="submit" id="tmdb-search-button">Search TMDB</button>
+        </form>
+        <p id="tmdb-status" class="muted" role="status">Or enter the details manually below.</p>
+        <div id="tmdb-results" aria-label="TMDB search results"></div>
+      </section>
+      <form id="movie-form">
+        <label for="title">Title</label>
+        <input id="title" required>
+        
+        <label for="year">Release year</label>
+        <input id="year" type="number" min="1888" max="2100" >
+        <label for="description">Description</label>
+        <textarea id="description" rows="3" ></textarea>
+        <label for="tags">Tags (click to add, or type your own separated by commas)</label>
+        <div id="tag-presets" class="actions" role="group" aria-label="Quick tags"></div>
+        <input id="tags" placeholder="Action, Anime">
+        <label for="cast">Cast (separate names with commas)</label>
+        <textarea id="cast" rows="2" placeholder="Actor One, Actor Two, Actor Three"></textarea>
+        <label for="poster-path">Poster image path (optional)</label>
+        <input id="poster-path" placeholder="my-film.jpg">
+
+        <div id="movie-only">
+          <label for="video-path">MP4 path</label>
+          <input id="video-path" placeholder="videos/my-film.mp4" required>
+        </div>
+
+        <div id="show-only" hidden>
+          <div class="row">
+            <div>
+              <label for="season">Season number</label>
+              <input id="season" type="number" min="1" value="1">
+            </div>
+            <div>
+              <label for="ep-from">First episode</label>
+              <input id="ep-from" type="number" min="1" value="1">
+            </div>
+            <div>
+              <label for="ep-to">Last episode</label>
+              <input id="ep-to" type="number" min="1" value="1">
+            </div>
+          </div>
+          <label for="path-pattern">Episode MP4 path pattern</label>
+          <input id="path-pattern" placeholder="videos/my-show/S{season2}E{ep2}.mp4">
+          <label for="season-folder">Choose Season Folder</label>
+          <input id="season-folder" type="file" webkitdirectory>
+
+          <label for="episode-paths">Episode file paths</label>
+          <textarea id="episode-paths" rows="5"
+          placeholder="The episode paths will appear here"></textarea>
+          <p class="hint muted">
+            Use <code>{ep}</code> where the episode number goes (<code>{ep2}</code> = 01, 02...)
+            and <code>{season}</code> / <code>{season2}</code> for the season.
+            Example: <code>videos/my-show/S{season2}E{ep2}.mp4</code>, episodes 1 to 10, adds 10 episodes at once.
+            Adding a season again with the same show title merges into the existing show.
+          </p>
+        </div>
+
+        <div class="actions">
+          <button>Save</button>
+          <button type="button" class="secondary" id="cancel" hidden>Cancel Edit</button>
+        </div>
+        <p id="message" role="status"></p>
+      </form>
+    </section>
+    <section>
+      <h2>Manage Titles</h2>
+      <p id="catalog-message" role="status"></p>
+      <div id="movie-list" class="grid"></div>
+    </section>
+    <footer class="panel">
+      <h2>Credits</h2>
+      <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">The Movie Database (TMDB)</a>
+      <p class="muted">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+    </footer>
+  </main>
+  <script src="movies.js"></script>
+</body>
+</html>

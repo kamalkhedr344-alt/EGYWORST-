@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Login | EGYWORST</title>
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <nav aria-label="Main navigation">
+      <a class="brand" href="index.html" aria-label="EgWorst home"><img class="brand-title" src="images/title.png" alt="EgWorst"></a>
+      <a href="movies.html">Movies</a>
+      <a href="admin-login.html">Admin Login</a>
+    </nav>
+  </header>
+  <main>
+    <section class="panel login">
+      <h1>Admin Login</h1>
+      <form id="login-form">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <button>Log In</button>
+        <p id="message" role="alert"></p>
+      </form>
+    </section>
+  </main>
+  <script>
+    document.getElementById("login-form").onsubmit = function (event) {
+      event.preventDefault();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      if (email === "692400406@ecu.edu.eg" && password === "123") {
+        window.location.href = "admin.html";
+      } else if (email === "Mostafa@Movie" && password ==="1234") {
+        window.location.href = "admin.html";
+  } else{
+        document.getElementById("message").textContent = "Incorrect email or password.";
+      }};
+  </script>
+</body>
+</html>
